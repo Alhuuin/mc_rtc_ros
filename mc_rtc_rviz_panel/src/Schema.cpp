@@ -15,10 +15,21 @@ namespace mc_rtc_rviz
 namespace
 {
 
+std::string removeFakeDir(const std::string & in)
+{
+  std::string_view fakeDir = "/../";
+  if(in.size() >= fakeDir.size() && in.substr(0, fakeDir.size()) == fakeDir) { return in.substr(fakeDir.size()); }
+  if(in.size() >= fakeDir.size() && in.substr(0, fakeDir.size() - 1) == fakeDir.substr(1))
+  {
+    return in.substr(fakeDir.size() - 1);
+  }
+  return in;
+}
+
 std::string ref_path(const std::string & source, const std::string & ref_)
 {
   bfs::path ref_schema{source};
-  ref_schema = bfs::canonical(ref_schema.parent_path() / ref_);
+  ref_schema = bfs::canonical(ref_schema.parent_path() / removeFakeDir(ref_));
   return ref_schema.string();
 }
 
